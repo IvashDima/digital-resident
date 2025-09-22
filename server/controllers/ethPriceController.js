@@ -15,37 +15,36 @@ async function fetchRealEthPrice() {
 function simulateNextPrice(prevPrice) {
   const pct = Math.random() * 0.02;
   const sign = Math.random() < 0.5 ? -1 : 1;
-  const newPrice = +(prevPrice * (1 + sign * pct)).toFixed(2);
-  return { price: newPrice, up: newPrice > prevPrice };
+  return +(prevPrice * (1 + sign * pct)).toFixed(2);
 }
 
 exports.getEthPrice = async (req, res) => {
   try {
     const now = Date.now();
     if (cached && (now - cached.ts) < CACHE_MS) {
-      return res.json({ price: cached.price, lastUpdated: cached.lastUpdated, up: cached.up });
+      return res.json(cached);
     }
 
-    let basePrice;
-    if (!cached) {
-      basePrice = await fetchRealEthPrice();
-    } else {
-      basePrice = cached.price;
-    }
+    const previousPrice = cached ? cached.price : null;
+    const basePrice = previousPrice ?? (await fetchRealEthPrice());
 
-    const next = simulateNextPrice(basePrice);
+    const newPrice = simulateNextPrice(basePrice);
+    const up = previousPrice == null ? null : (newPrice > previousPrice);
+
     cached = {
-      price: next.price,
-      up: next.up,
+      price: newPrice,
+      up,
       lastUpdated: new Date().toISOString(),
       ts: now
     };
 
-    return res.json({ price: cached.price, lastUpdated: cached.lastUpdated, up: cached.up });
+    console.log('[ETH API] prevPrice=', previousPrice, 'newPrice=', newPrice, 'up=', up);
+
+    return res.json(cached);
   } catch (err) {
     console.error('eth-price error:', err);
     if (cached) {
-      return res.json({ price: cached.price, lastUpdated: cached.lastUpdated, up: cached.up });
+      return res.json(cached);
     }
     return res.status(500).json({ error: 'Unable to fetch ETH price' });
   }

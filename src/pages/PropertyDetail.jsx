@@ -3,22 +3,12 @@ import { motion } from 'framer-motion';
 import { FiHome, FiMaximize2, FiCalendar, FiTrendingUp, FiUsers, FiDollarSign, FiGrid } from 'react-icons/fi';
 import { FacebookShareButton, TwitterShareButton, LinkedinShareButton } from 'react-share';
 import { FaFacebook, FaTwitter, FaLinkedin, FaEthereum, FaWallet } from 'react-icons/fa';
-import { useState, useEffect } from "react";
+import useEthPrice from "../hooks/useEthPrice";
 
 function PropertyDetail() {
   const { id } = useParams();
-  const [ethPrice, setEthPrice] = useState(null);
-  const [ethPriceUp, setEthPriceUp] = useState(null);
 
-  useEffect(() => {
-    fetch("http://localhost:4000/api/eth-price")
-      .then((res) => res.json())
-      .then(data => {
-        setEthPrice(data.price);
-        setEthPriceUp(data.up);
-      })
-      .catch((err) => console.error("Failed to fetch ETH price:", err));
-  }, []);
+  const { price: ethPrice, up: ethPriceUp, loading, error } = useEthPrice();
 
   const property = {
     id: parseInt(id),
@@ -250,8 +240,22 @@ function PropertyDetail() {
                   <div className="flex items-center text-primary-600">
                     <FaEthereum className="mr-1" />
                     {/* <span>{property.price.eth} ETH</span> */}
-                    <span className={`${ethPriceUp ? 'bg-green-500/80' : 'bg-red-500/80'}`}>
-                      {ethPrice !== null ? (property.price.usd/ethPrice).toFixed(2) : property.price.eth} ETH
+                    <span
+                      className={`${
+                        ethPriceUp === null
+                          ? 'bg-gray-200/50'
+                          : ethPriceUp
+                          ? 'bg-red-500/80'
+                          : 'bg-green-500/80'
+                      }`}
+                    >
+                      {loading
+                        ? "Loading..."
+                        : error
+                        ? error
+                        : ethPrice !== null
+                        ? (property.price.usd / ethPrice).toFixed(2)
+                        : property.price.eth} ETH
                     </span>
                   </div>
                 </div>

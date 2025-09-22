@@ -16,6 +16,7 @@ export default function useEthPrice(pollInterval = 10000) {
         const res = await fetch(`${API_BASE}/api/eth-price`, { signal: abortRef.current.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const j = await res.json();
+        console.log("[useEthPrice] response:", j);
         if (!mounted) return;
         setState({ price: j.price, lastUpdated: j.lastUpdated, up: j.up, loading: false, error: null });
       } catch (e) {
