@@ -1,3 +1,5 @@
+const cors = require('cors');
+const ethPriceRoute = require('./routes/ethPriceRoute');
 const express = require("express");
 const path = require("path");
 const bodyParser = require("body-parser");
@@ -12,10 +14,15 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cors({
+  origin: process.env.FRONTEND_ORIGIN || 'http://localhost:3000',
+  methods: ["GET", "POST"],
+}));
 app.use('/api/order', orderRouter);
 app.use('/api/payment', paymentRouter);
 app.use('/api/product', productRouter);
 app.use('/api/user', userRouter);
+app.use('/api', ethPriceRoute);
 
 // deployment
 __dirname = path.resolve();

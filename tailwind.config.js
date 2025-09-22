@@ -3,6 +3,10 @@ export default {
     "./index.html",
     "./src/**/*.{js,jsx}"
   ],
+  safelist: [
+    'bg-green-500/80',
+    'bg-red-500/80',
+  ],
   theme: {
     extend: {
       colors: {
